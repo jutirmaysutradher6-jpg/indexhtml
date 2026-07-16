@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>গোপন চ্যাটরুম (Admin Controlled)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 450px;
+            height: 100vh;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        @media (min-width: 480px) {
+            .container {
+                height: 90vh;
+                border-radius: 15px;
+                overflow: hidden;
+            }
+        }
+        /* Username Overlay */
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+        .login-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            width: 85%;
+            max-width: 350px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .login-box h3 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 20px;
+        }
+        .login-box input {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            border: 2px solid #0084ff;
+            border-radius: 25px;
+            text-align: center;
+            font-size: 16px;
+            outline: none;
+        }
+        .login-box button {
+            width: 100%;
+            padding: 12px;
+            background: #0084ff;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        /* Header */
+        .chat-header {
+            background: #0084ff;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        /* Messages Area */
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #e5ddd5;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .message {
+            max-width: 75%;
+            padding: 10px 14px;
+            border-radius: 15px;
+            font-size: 15px;
+            line-height: 1.4;
+            position: relative;
+            word-wrap: break-word;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        .message .sender {
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 4px;
+            }
+        /* সাধারণ ইউজার (নরমাল ইউজার) মেসেজ ডিজাইন */
+        .message.incoming {
+            background: #ffffff;
+            align-self: flex-start;
+            border-top-left-radius: 2px;
+            color: #333;
+        }
+        .message.incoming .sender {
+            color: #0084ff;
+        }
+        .message.outgoing {
+            background: #d9fdd3;
+            align-self: flex-end;
+            border-top-right-radius: 2px;
+            color: #333;
+        }
+        .message.outgoing .sender {
+            color: #25d366;
+        }
+
+        /* ✨ এডমিন মেসেজের বিশেষ ডিজাইন ✨ */
+        .message.admin-msg {
+            background: #fffbeb !important;
+            border: 2px solid #fbbf24 !important;
+            box-shadow: 0 4px 6px -1px rgba(251, 191, 36, 0.3);
+        }
+        .message.admin-msg .sender {
+            color: #d97706 !important;
+        }
+
+        .message-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 5px;
+            gap: 10px;
+        }
+        .message .time {
+            font-size: 9px;
+            color: #888;
+        }
+        .delete-btn {
+            color: #ff4d4d;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            border: none;
+            background: none;
+        }
+        /* Input Area */
+        .chat-input-area {
+            padding: 10px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-top: 1px solid #ddd;
+        }
+        .chat-input-area input {
+            flex: 1;
+            padding: 12px 18px;
+            border: 1px solid #ccc;
+            border-radius: 25px;
+            outline: none;
+            font-size: 15px;
+        }
+        .chat-input-area button {
+            background: #0084ff;
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Username Login Dialog -->
+    <div class="overlay" id="loginOverlay">
+        <div class="login-box">
+            <h3>চ্যাটে যোগ দিতে তোমার নাম লেখো</h3>
+            <input type="text" id="usernameInput" placeholder="যেমন: আবির" maxlength="15" required>
+            <button onclick="joinChat()">প্রবেশ করো</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="chat-header">
+            <span id="chatTitle">গোপন চ্যাটরুম 🤫</span>
+            <span style="font-size: 12px; opacity: 0.9;" id="myUser"></span>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <!-- Messages will appear here -->
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="messageInput" placeholder="মেসেজ লিখুন..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+        // ⚠️ এখানে তোমার নিজের Firebase প্রজেক্টের আসল মানগুলো বসানো আছে
+        
+        // Firebase ইনিশিয়ালাইজ করা
+        const firebaseConfig = {
+          apiKey: "AIzaSyAJZkpDyPRfwHiaYTJR2uUdak_nEULTZps",
+          authDomain: "gopon-chat.firebaseapp.com",
+          databaseURL: "https://gopon-chat-default-rtdb.asia-southeast1.firebasedatabase.app/",
+          projectId: "gopon-chat",
+          storageBucket: "gopon-chat.firebasestorage.app",
+          messagingSenderId: "640218639522",
+          appId: "1:640218639522:web:7849cc7352bf3e0e18bbfb",
+          measurementId: "G-0BC2M3MGRM"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+
+        const database = firebase.database();
+
+        let currentUser = "";
+        let isAdmin = false;
+
+        // গোপন এডমিন পাসওয়ার্ড (এটি পরিবর্তন করতে পারো)
+        const ADMIN_PASSWORD = "1234"; 
+
+        function joinChat() {
+            const nameInput = document.getElementById('usernameInput').value.trim();
+            if (nameInput) {
+                if (nameInput.toLowerCase() === 'admin') {
+                    const enteredPassword = prompt("এডমিন পাসওয়ার্ডটি দিন:");
+                    if (enteredPassword === ADMIN_PASSWORD) {
+                        isAdmin = true;
+                        currentUser = "Admin 🤫";
+                    } else {
+                        alert("ভুল পাসওয়ার্ড! সাধারণ ইউজার হিসেবে ট্রাই করো।");
+                        return;
+                    }
+                } else {
+                    currentUser = nameInput;
+                }
+
+                document.getElementById('loginOverlay').style.display = 'none';
+                document.getElementById('myUser').innerText = "👤 " + currentUser;
+                
+                // চ্যাট মেসেজ লোড করা শুরু
+                loadMessages();
+            } else {
+                alert("দয়া করে একটি নাম লিখুন!");
+            }
+        }
+
+        function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const text = messageInput.value.trim();
+            if (text && currentUser) {
+                database.ref("messages").push({
+                    sender: currentUser,
+                    message: text,
+                    timestamp: Date.now()
+                }).catch((error) => {
+                    console.error("মেসেজ পাঠাতে সমস্যা হয়েছে:", error);
+                    alert("ডাটাবেজ কানেকশন লকড! দয়া করে ফায়ারবেজ Rules চেক করুন।");
+                });
+                messageInput.value = "";
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function loadMessages() {
+            const chatMessages = document.getElementById('chatMessages');
+            
+            // নতুন মেসেজ লোড করা
+            database.ref("messages").on("child_added", (snapshot) => {
+                const data = snapshot.val();
+                displayMessage(snapshot.key, data);
+            }, (error) => {
+                console.error("ডাটা লোড করতে সমস্যা:", error);
+            });
+
+            // রিয়াল-টাইম ডিলিট
+            database.ref("messages").on("child_removed", (snapshot) => {
+                const deletedMsgDiv = document.getElementById(snapshot.key);
+                if (deletedMsgDiv) {
+                    deletedMsgDiv.remove();
+                }
+            });
+        }
+
+        function displayMessage(key, data) {
+            const chatMessages = document.getElementById('chatMessages');
+            const isMyMessage = data.sender === currentUser;
+            const isSenderAdmin = data.sender.includes("🤫");
+
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message');
+            messageDiv.id = key; 
+            
+            if (isMyMessage) {
+                messageDiv.classList.add('outgoing');
+            } else {
+                messageDiv.classList.add('incoming');
+            }
+
+            if (isSenderAdmin) {
+                messageDiv.classList.add('admin-msg');
+            }
+
+            const date = new Date(data.timestamp);
+            const hours = date.getHours().toString().padStart(2, '0');
+            const minutes = date.getMinutes().toString().padStart(2, '0');
+            const formattedTime = `${hours}:${minutes}`;
+
+            let deleteButtonHTML = "";
+            if (isAdmin) {
+                deleteButtonHTML = `<button class="delete-btn" onclick="deleteMessage('${key}')">❌</button>`;
+            }
+
+            messageDiv.innerHTML = `
+                <span class="sender">${data.sender}</span>
+                <span class="text">${escapeHTML(data.message)}</span>
+                <div class="message-footer">
+                    <span class="time">${formattedTime}</span>
+                    ${deleteButtonHTML}
+                </div>
+            `;
+
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function deleteMessage(key) {
+            if (confirm("মেসেজটি কি সবার জন্য ডিলিট করতে চান?")) {
+                database.ref("messages").child(key).remove()
+                .catch((error) => {
+                    alert("ডিলিট করতে সমস্যা হয়েছে: " + error.message);
+                });
+            }
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag] || tag)
+            );
+        }
+    </script>
+</body>
+</html>
