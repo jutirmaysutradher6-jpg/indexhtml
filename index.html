@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>গোপন চ্যাটরুম (Admin Controlled)</title>
+    <title>Friends chat by Bolet_Fire </title>
     <style>
         * {
             box-sizing: border-box;
@@ -206,22 +206,22 @@
     <!-- Username Login Dialog -->
     <div class="overlay" id="loginOverlay">
         <div class="login-box">
-            <h3>চ্যাটে যোগ দিতে তোমার নাম লেখো</h3>
-            <input type="text" id="usernameInput" placeholder="যেমন: আবির" maxlength="15" required>
-            <button onclick="joinChat()">প্রবেশ করো</button>
+            <h3>Enter your name for join the chat</h3>
+            <input type="text" id="usernameInput" placeholder="Your name" maxlength="15" required>
+            <button onclick="joinChat()">Enter</button>
         </div>
     </div>
 
     <div class="container">
         <div class="chat-header">
-            <span id="chatTitle">গোপন চ্যাটরুম 🤫</span>
+            <span id="chatTitle">Bolet_Fire's chat room🤫</span>
             <span style="font-size: 12px; opacity: 0.9;" id="myUser"></span>
         </div>
         <div class="chat-messages" id="chatMessages">
             <!-- Messages will appear here -->
         </div>
         <div class="chat-input-area">
-            <input type="text" id="messageInput" placeholder="মেসেজ লিখুন..." onkeypress="handleKeyPress(event)">
+            <input type="text" id="messageInput" placeholder="Enter your message...." onkeypress="handleKeyPress(event)">
             <button onclick="sendMessage()">➤</button>
         </div>
     </div>
@@ -253,18 +253,18 @@
         let isAdmin = false;
 
         // গোপন এডমিন পাসওয়ার্ড (এটি পরিবর্তন করতে পারো)
-        const ADMIN_PASSWORD = "1234"; 
+        const ADMIN_PASSWORD = "BoLeT"; 
 
         function joinChat() {
             const nameInput = document.getElementById('usernameInput').value.trim();
             if (nameInput) {
                 if (nameInput.toLowerCase() === 'admin') {
-                    const enteredPassword = prompt("এডমিন পাসওয়ার্ডটি দিন:");
+                    const enteredPassword = prompt("Enter Admin password ");
                     if (enteredPassword === ADMIN_PASSWORD) {
                         isAdmin = true;
-                        currentUser = "Admin 🤫";
+                        currentUser = "Bolet Fire🤫";
                     } else {
-                        alert("ভুল পাসওয়ার্ড! সাধারণ ইউজার হিসেবে ট্রাই করো।");
+                        alert("Wrong password! Enter by normal user");
                         return;
                     }
                 } else {
@@ -277,7 +277,7 @@
                 // চ্যাট মেসেজ লোড করা শুরু
                 loadMessages();
             } else {
-                alert("দয়া করে একটি নাম লিখুন!");
+                alert("Please enter your name");
             }
         }
 
@@ -290,8 +290,8 @@
                     message: text,
                     timestamp: Date.now()
                 }).catch((error) => {
-                    console.error("মেসেজ পাঠাতে সমস্যা হয়েছে:", error);
-                    alert("ডাটাবেজ কানেকশন লকড! দয়া করে ফায়ারবেজ Rules চেক করুন।");
+                    console.error("Problem to send message:", error);
+                    alert("Cannectino lost, wait for firebase Rules.");
                 });
                 messageInput.value = "";
             }
@@ -311,7 +311,7 @@
                 const data = snapshot.val();
                 displayMessage(snapshot.key, data);
             }, (error) => {
-                console.error("ডাটা লোড করতে সমস্যা:", error);
+                console.error("Data loading problem", error);
             });
 
             // রিয়াল-টাইম ডিলিট
@@ -366,10 +366,10 @@
         }
 
         function deleteMessage(key) {
-            if (confirm("মেসেজটি কি সবার জন্য ডিলিট করতে চান?")) {
+            if (confirm("Are you sure you want to delete this message?")) {
                 database.ref("messages").child(key).remove()
                 .catch((error) => {
-                    alert("ডিলিট করতে সমস্যা হয়েছে: " + error.message);
+                    alert("Problem to delete the message: " + error.message);
                 });
             }
         }
